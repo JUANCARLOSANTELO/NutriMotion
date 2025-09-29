@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitPlan - Rutinas de Ejercicio Personalizadas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .routine-card {
+            transition: all 0.3s ease;
+        }
+        .routine-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .exercise-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .active-tab {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                    💪 FitPlan
+                </h1>
+                <div class="text-sm text-gray-600">
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full">✨ Rutinas Personalizadas</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap gap-2 mb-8 bg-white p-2 rounded-xl shadow-lg">
+            <button onclick="showCategory('all')" class="tab-btn active-tab text-white px-4 py-2 rounded-lg font-medium transition-all">
+                🏆 Todas las Rutinas
+            </button>
+            <button onclick="showCategory('weight-loss')" class="tab-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                🔥 Perder Peso
+            </button>
+            <button onclick="showCategory('muscle-gain')" class="tab-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                💪 Ganar Músculo
+            </button>
+            <button onclick="showCategory('recomposition')" class="tab-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                ⚖️ Recomposición
+            </button>
+            <button onclick="showCategory('home')" class="tab-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-all">
+                🏠 En Casa
+            </button>
+        </div>
+
+        <!-- Routine Cards Grid -->
+        <div id="routines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Routine Detail Modal -->
+        <div id="routine-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 id="modal-title" class="text-2xl font-bold text-gray-800"></h2>
+                        <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+                    </div>
+                    
+                    <div id="modal-content" class="space-y-6">
+                        <!-- Content will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const routines = {
+            'weight-loss': [
+                {
+                    id: 'hiit-cardio',
+                    title: 'HIIT Cardio Intenso',
+                    description: 'Quema grasa rápidamente con intervalos de alta intensidad',
+                    duration: '30 min',
+                    difficulty: 'Intermedio',
+                    icon: '🔥',
+                    color: 'from-red-400 to-pink-500',
+                    exercises: [
+                        { name: 'Burpees', sets: '4', reps: '30 seg', rest: '30 seg' },
+                        { name: 'Mountain Climbers', sets: '4', reps: '30 seg', rest: '30 seg' },
+                        { name: 'Jumping Jacks', sets: '4', reps: '30 seg', rest: '30 seg' },
+                        { name: 'High Knees', sets: '4', reps: '30 seg', rest: '30 seg' },
+                        { name: 'Squat Jumps', sets: '4', reps: '30 seg', rest: '30 seg' }
+                    ]
+                },
+                {
+                    id: 'cardio-strength',
+                    title: 'Cardio + Fuerza',
+                    description: 'Combina cardio y ejercicios de fuerza para máxima quema',
+                    duration: '45 min',
+                    difficulty: 'Intermedio',
+                    icon: '⚡',
+                    color: 'from-orange-400 to-red-500',
+                    exercises: [
+                        { name: 'Sentadillas con salto', sets: '3', reps: '15', rest: '45 seg' },
+                        { name: 'Flexiones', sets: '3', reps: '12', rest: '45 seg' },
+                        { name: 'Plancha', sets: '3', reps: '45 seg', rest: '30 seg' },
+                        { name: 'Lunges alternados', sets: '3', reps: '20', rest: '45 seg' },
+                        { name: 'Russian twists', sets: '3', reps: '30', rest: '30 seg' }
+                    ]
+                }
+            ],
+            'muscle-gain': [
+                {
+                    id: 'upper-lower',
+                    title: 'Upper/Lower Split',
+                    description: 'Rutina dividida entre tren superior e inferior',
+                    duration: '60 min',
+                    difficulty: 'Intermedio',
+                    icon: '💪',
+                    color: 'from-blue-400 to-purple-500',
+                    exercises: [
+                        { name: 'Press de banca', sets: '4', reps: '8-10', rest: '2-3 min' },
+                        { name: 'Remo con barra', sets: '4', reps: '8-10', rest: '2-3 min' },
+                        { name: 'Press militar', sets: '3', reps: '10-12', rest: '2 min' },
+                        { name: 'Dominadas', sets: '3', reps: '8-12', rest: '2-3 min' },
+                        { name: 'Curl de bíceps', sets: '3', reps: '12-15', rest: '90 seg' }
+                    ]
+                },
+                {
+                    id: 'push-pull-legs',
+                    title: 'Push/Pull/Legs',
+                    description: 'División clásica para máximo crecimiento muscular',
+                    duration: '75 min',
+                    difficulty: 'Avanzado',
+                    icon: '🏋️',
+                    color: 'from-green-400 to-blue-500',
+                    exercises: [
+                        { name: 'Sentadilla con barra', sets: '4', reps: '6-8', rest: '3 min' },
+                        { name: 'Peso muerto rumano', sets: '4', reps: '8-10', rest: '2-3 min' },
+                        { name: 'Prensa de piernas', sets: '3', reps: '12-15', rest: '2 min' },
+                        { name: 'Curl femoral', sets: '3', reps: '12-15', rest: '90 seg' },
+                        { name: 'Elevaciones de gemelos', sets: '4', reps: '15-20', rest: '90 seg' }
+                    ]
+                }
+            ],
+            'recomposition': [
+                {
+                    id: 'strength-cardio',
+                    title: 'Fuerza + Cardio Moderado',
+                    description: 'Mantén músculo mientras pierdes grasa',
+                    duration: '50 min',
+                    difficulty: 'Intermedio',
+                    icon: '⚖️',
+                    color: 'from-purple-400 to-pink-500',
+                    exercises: [
+                        { name: 'Sentadillas', sets: '4', reps: '10-12', rest: '2 min' },
+                        { name: 'Press de banca', sets: '4', reps: '10-12', rest: '2 min' },
+                        { name: 'Remo sentado', sets: '3', reps: '12-15', rest: '90 seg' },
+                        { name: 'Cardio moderado', sets: '1', reps: '15 min', rest: '-' },
+                        { name: 'Plancha', sets: '3', reps: '60 seg', rest: '60 seg' }
+                    ]
+                },
+                {
+                    id: 'circuit-training',
+                    title: 'Entrenamiento en Circuito',
+                    description: 'Circuitos que combinan fuerza y resistencia',
+                    duration: '40 min',
+                    difficulty: 'Intermedio',
+                    icon: '🔄',
+                    color: 'from-teal-400 to-blue-500',
+                    exercises: [
+                        { name: 'Sentadillas con peso', sets: '3', reps: '15', rest: '30 seg' },
+                        { name: 'Flexiones', sets: '3', reps: '12', rest: '30 seg' },
+                        { name: 'Kettlebell swings', sets: '3', reps: '20', rest: '30 seg' },
+                        { name: 'Plancha lateral', sets: '3', reps: '30 seg c/lado', rest: '30 seg' },
+                        { name: 'Descanso activo', sets: '1', reps: '2 min', rest: '-' }
+                    ]
+                }
+            ],
+            'home': [
+                {
+                    id: 'bodyweight-full',
+                    title: 'Cuerpo Completo Sin Equipo',
+                    description: 'Entrena todo tu cuerpo usando solo tu peso corporal',
+                    duration: '35 min',
+                    difficulty: 'Principiante',
+                    icon: '🏠',
+                    color: 'from-green-400 to-teal-500',
+                    exercises: [
+                        { name: 'Flexiones', sets: '3', reps: '10-15', rest: '60 seg' },
+                        { name: 'Sentadillas', sets: '3', reps: '15-20', rest: '60 seg' },
+                        { name: 'Plancha', sets: '3', reps: '30-60 seg', rest: '60 seg' },
+                        { name: 'Lunges', sets: '3', reps: '10 c/pierna', rest: '60 seg' },
+                        { name: 'Glute bridges', sets: '3', reps: '15-20', rest: '60 seg' }
+                    ]
+                },
+                {
+                    id: 'yoga-strength',
+                    title: 'Yoga Fuerza',
+                    description: 'Combina flexibilidad y fortalecimiento',
+                    duration: '45 min',
+                    difficulty: 'Principiante',
+                    icon: '🧘',
+                    color: 'from-indigo-400 to-purple-500',
+                    exercises: [
+                        { name: 'Saludo al sol', sets: '3', reps: '5 rondas', rest: '30 seg' },
+                        { name: 'Guerrero III', sets: '2', reps: '30 seg c/lado', rest: '30 seg' },
+                        { name: 'Plancha lateral', sets: '2', reps: '30 seg c/lado', rest: '30 seg' },
+                        { name: 'Postura del barco', sets: '3', reps: '30 seg', rest: '30 seg' },
+                        { name: 'Relajación final', sets: '1', reps: '5 min', rest: '-' }
+                    ]
+                }
+            ]
+        };
+
+        let currentCategory = 'all';
+
+        function showCategory(category) {
+            currentCategory = category;
+            
+            // Update active tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab', 'text-white');
+                btn.classList.add('bg-gray-100', 'hover:bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.add('active-tab', 'text-white');
+            event.target.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'text-gray-700');
+            
+            renderRoutines();
+        }
+
+        function renderRoutines() {
+            const grid = document.getElementById('routines-grid');
+            grid.innerHTML = '';
+            
+            let routinesToShow = [];
+            
+            if (currentCategory === 'all') {
+                Object.values(routines).forEach(categoryRoutines => {
+                    routinesToShow = routinesToShow.concat(categoryRoutines);
+                });
+            } else {
+                routinesToShow = routines[currentCategory] || [];
+            }
+            
+            routinesToShow.forEach(routine => {
+                const card = document.createElement('div');
+                card.className = 'routine-card bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer';
+                card.onclick = () => openRoutine(routine);
+                
+                card.innerHTML = `
+                    <div class="h-32 bg-gradient-to-r ${routine.color} flex items-center justify-center">
+                        <span class="text-6xl">${routine.icon}</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${routine.title}</h3>
+                        <p class="text-gray-600 mb-4">${routine.description}</p>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full">⏱️ ${routine.duration}</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full">📊 ${routine.difficulty}</span>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function openRoutine(routine) {
+            document.getElementById('modal-title').textContent = routine.title;
+            
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <div class="bg-gradient-to-r ${routine.color} rounded-xl p-6 text-white mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-4xl">${routine.icon}</span>
+                        <div>
+                            <h3 class="text-xl font-bold">${routine.title}</h3>
+                            <p class="opacity-90">${routine.description}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 text-sm">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full">⏱️ ${routine.duration}</span>
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full">📊 ${routine.difficulty}</span>
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full">💪 ${routine.exercises.length} ejercicios</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="text-lg font-bold text-gray-800 mb-4">📋 Lista de Ejercicios</h4>
+                    ${routine.exercises.map((exercise, index) => `
+                        <div class="exercise-item bg-gray-50 rounded-lg p-4 border-l-4 border-blue-500">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h5 class="font-semibold text-gray-800">${index + 1}. ${exercise.name}</h5>
+                                    <div class="flex gap-4 mt-2 text-sm text-gray-600">
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded">📊 ${exercise.sets} series</span>
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded">🔢 ${exercise.reps}</span>
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded">⏰ ${exercise.rest}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="bg-blue-50 rounded-lg p-4 mt-6">
+                    <h5 class="font-semibold text-blue-800 mb-2">💡 Consejos para esta rutina:</h5>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• Calienta 5-10 minutos antes de empezar</li>
+                        <li>• Mantén una técnica correcta en cada ejercicio</li>
+                        <li>• Hidrátate durante los descansos</li>
+                        <li>• Estira al finalizar la rutina</li>
+                    </ul>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button onclick="startTimer()" class="flex-1 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        ▶️ Comenzar Rutina
+                    </button>
+                    <button onclick="closeModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cerrar
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('routine-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('routine-modal').classList.add('hidden');
+        }
+
+        function startTimer() {
+            alert('🎉 ¡Excelente! Comienza tu rutina. Recuerda mantener buena forma y escuchar a tu cuerpo. ¡Tú puedes!');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('routine-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize the page
+        renderRoutines();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986b525684648ba8',t:'MTc1OTE0NzI0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
